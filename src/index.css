@@ -1,0 +1,151 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #1F1E1C;
+  --ink2: #55524A;
+  --muted: #8A857A;
+  --yellow: #F7D84A;
+  --cream: #FBF8F0;
+  --line: #ECE5D2;
+}
+
+@theme {
+  --font-sans: "Pretendard Variable", "Pretendard", -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    background-color: #ECE9E1;
+  }
+
+  button {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.afterscene-screen {
+  background: linear-gradient(165deg, #FBEEBD 0%, #FAF3DD 46%, #F8F2E3 100%);
+  isolation: isolate;
+}
+
+/* Badge bump */
+.badge-bump {
+  animation: as-bump 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes as-bump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.45); }
+  100% { transform: scale(1); }
+}
+
+/* Loading fanning cards */
+.lc-a {
+  background: var(--yellow);
+  animation: as-fanA 2s ease-in-out infinite;
+}
+.lc-b {
+  background: var(--ink);
+  animation: as-fanB 2s ease-in-out infinite;
+  z-index: 2;
+}
+.lc-c {
+  background: var(--cream);
+  border: 1px solid var(--line);
+  animation: as-fanC 2s ease-in-out infinite;
+  z-index: 3;
+}
+@keyframes as-fanA {
+  0%, 100% { transform: translateX(-30px) rotate(-14deg); }
+  50% { transform: translateX(0) rotate(0deg); }
+}
+@keyframes as-fanB {
+  0%, 100% { transform: translateY(-8px); }
+  50% { transform: translateY(0) rotate(4deg); }
+}
+@keyframes as-fanC {
+  0%, 100% { transform: translateX(30px) rotate(14deg); }
+  50% { transform: translateX(0) rotate(-3deg); }
+}
+
+/* Loading step spinner */
+.step-spin {
+  animation: as-spin 0.8s linear infinite;
+}
+@keyframes as-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Locked card shake */
+.card-shake {
+  animation: as-shake 0.45s;
+}
+@keyframes as-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(2px); }
+}
+
+/* Unlocked card button pop */
+.cbtn-pop {
+  animation: as-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes as-pop {
+  0% { transform: scale(0.6); }
+  100% { transform: scale(1); }
+}
+
+/* Detail card swap transition */
+.dcard-swap {
+  animation: as-swap 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes as-swap {
+  0% { opacity: 0; transform: translateX(40px) rotate(2deg); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* Card flip utilities for home preview cards */
+.perspective-1200 {
+  perspective: 1200px;
+}
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Hide scrollbar for clean mobile scrolling */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-flip-transition,
+  .badge-bump,
+  .lc-a,
+  .lc-b,
+  .lc-c,
+  .step-spin,
+  .card-shake,
+  .cbtn-pop,
+  .dcard-swap {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

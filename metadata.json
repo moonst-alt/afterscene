@@ -1,0 +1,6 @@
+{
+  "name": "AfterScene",
+  "description": "엔딩 크레딧 이후, 강의록으로 영화의 숨은 의미를 뒤집어 보세요. 영문학·비평 전공 대학생을 위한 강의록 기반 영화 해석 웹앱.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

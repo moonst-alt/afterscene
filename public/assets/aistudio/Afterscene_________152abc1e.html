@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Afterscene · 결과 화면 시안</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --ink:#1F1E1C; --ink2:#55524A; --muted:#8A857A;
+  --yellow:#F7D84A; --cream:#FBF8F0; --line:#ECE5D2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#ECE9E1;color:var(--ink);-webkit-font-smoothing:antialiased;letter-spacing:-0.01em;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+svg{display:block}
+
+/* ---------- stage ---------- */
+#stage{min-height:100%;display:flex;align-items:center;justify-content:center;gap:32px;padding:20px}
+body.narrow #stage{flex-direction:column;justify-content:flex-start}
+#phoneWrap{position:relative;flex:none}
+.phone{position:absolute;top:0;left:0;width:380px;height:820px;transform-origin:top left;border-radius:56px;background:#141412;padding:10px;box-shadow:0 34px 70px -24px rgba(50,38,0,.4),inset 0 0 0 1.5px #3b3934}
+.screen{position:relative;width:360px;height:800px;border-radius:46px;overflow:hidden;background:linear-gradient(165deg,#FBEEBD 0%,#FAF3DD 46%,#F8F2E3 100%);isolation:isolate}
+.screen::before{content:"";position:absolute;width:300px;height:300px;border-radius:50%;background:#F8DB66;opacity:.5;right:-130px;top:118px;pointer-events:none;z-index:0}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:104px;height:30px;background:#141412;border-radius:20px;z-index:80}
+.status{position:absolute;top:0;left:0;right:0;height:48px;display:flex;align-items:center;justify-content:space-between;padding:4px 30px 0 36px;font-size:14.5px;font-weight:650;z-index:70;pointer-events:none}
+.status .ic{display:flex;gap:5px;align-items:center}
+
+/* ---------- views ---------- */
+.view{position:absolute;inset:0;padding-top:48px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;opacity:0;pointer-events:none;transform:translateX(22px);transition:opacity .35s ease,transform .4s cubic-bezier(.2,.8,.2,1);z-index:1}
+.view::-webkit-scrollbar{display:none}
+.view.active{opacity:1;pointer-events:auto;transform:none}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:6px 18px 0;height:66px}
+.logo{color:var(--ink)}
+.box{position:relative;width:54px;height:54px;border-radius:50%;background:var(--cream);display:grid;place-items:center;box-shadow:0 6px 16px -8px rgba(60,45,0,.35)}
+.badge{position:absolute;top:-3px;right:-3px;min-width:23px;height:23px;padding:0 6px;border-radius:12px;background:var(--ink);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;border:2px solid var(--cream)}
+.badge.bump{animation:bump .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
+
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:6px 10px 6px 8px;border-radius:99px;background:rgba(255,255,255,.65);border:1px solid rgba(31,30,28,.08);color:var(--ink2)}
+
+.note{display:flex;gap:7px;align-items:flex-start;margin:16px 22px 0;font-size:12px;color:var(--ink2);line-height:1.5;position:relative;z-index:1}
+.note svg{flex:none;margin-top:1px}
+
+/* ---------- loading ---------- */
+#v-loading{display:flex;flex-direction:column}
+.lwrap{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 26px 60px;position:relative;z-index:1}
+.lcards{position:relative;width:140px;height:120px;margin:0 auto 26px}
+.lc{position:absolute;width:66px;height:90px;border-radius:17px;left:37px;top:14px;box-shadow:0 10px 20px -12px rgba(50,38,0,.45)}
+.lc.a{background:var(--yellow);animation:fanA 2s ease-in-out infinite}
+.lc.b{background:var(--ink);animation:fanB 2s ease-in-out infinite;z-index:2}
+.lc.c{background:var(--cream);border:1px solid var(--line);animation:fanC 2s ease-in-out infinite;z-index:3}
+@keyframes fanA{0%,100%{transform:translateX(-30px) rotate(-14deg)}50%{transform:translateX(0) rotate(0)}}
+@keyframes fanB{0%,100%{transform:translateY(-8px)}50%{transform:translateY(0) rotate(4deg)}}
+@keyframes fanC{0%,100%{transform:translateX(30px) rotate(14deg)}50%{transform:translateX(0) rotate(-3deg)}}
+.ltitle{font-size:23px;font-weight:800;letter-spacing:-0.035em;line-height:1.35;text-align:center}
+.lsub{margin-top:10px;text-align:center;font-size:13px;color:var(--ink2)}
+.lsub .chips{justify-content:center;margin-top:12px}
+.steps{list-style:none;margin-top:26px;background:rgba(251,248,240,.85);border-radius:24px;padding:8px 18px;border:1px solid rgba(31,30,28,.06)}
+.steps li{display:flex;align-items:center;gap:12px;padding:12px 0;font-size:14px;font-weight:600;color:var(--muted);transition:color .3s}
+.steps li+li{border-top:1px solid var(--line)}
+.steps i{width:22px;height:22px;border-radius:50%;border:2px solid #D8D1BE;flex:none;display:grid;place-items:center;transition:all .3s}
+.steps li.on{color:var(--ink)}
+.steps li.on i{border-color:var(--ink);border-right-color:transparent;animation:spin .8s linear infinite}
+.steps li.done{color:var(--ink)}
+.steps li.done i{background:var(--ink);border-color:var(--ink);color:var(--yellow);animation:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lfoot{text-align:center;margin-top:16px;font-size:12px;color:var(--muted)}
+
+/* ---------- list ---------- */
+.lhead{padding:6px 22px 0;position:relative;z-index:1}
+.eyebrow{font-size:12.5px;font-weight:700;color:var(--ink2)}
+.lhead h1{font-size:33px;font-weight:800;letter-spacing:-0.04em;margin-top:4px;line-height:1.15}
+.lhead .sub{font-size:16px;color:var(--ink2);margin-top:6px;font-weight:500}
+.lhead .chips{margin-top:12px}
+.stack{padding:20px 16px 0;position:relative;z-index:1}
+.card{position:relative;display:block;width:100%;text-align:left;border-radius:30px;padding:18px 20px 56px;margin-top:-36px;box-shadow:0 -10px 22px -12px rgba(60,45,0,.35);transition:transform .2s ease}
+.card:first-child{margin-top:0;box-shadow:none}
+.card:last-child{padding-bottom:24px}
+.card:active{transform:scale(.985)}
+.crow{display:flex;align-items:center;gap:8px}
+.num{font-size:13px;font-weight:700;opacity:.55;flex:none}
+.src{font-size:11px;font-weight:600;padding:4px 9px;border-radius:99px;border:1px solid rgba(31,30,28,.28);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:196px}
+.cbtn{margin-left:auto;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.cbtn.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+.ctitle{font-size:25px;font-weight:800;letter-spacing:-0.04em;margin-top:12px;line-height:1.2}
+.cdef{font-size:13.5px;line-height:1.58;margin-top:7px;color:rgba(31,30,28,.74)}
+.t0{background:var(--yellow)}
+.t0 .cbtn{background:var(--ink);color:#fff}
+.t1{background:var(--ink);color:#F6F2E6}
+.t1 .cbtn{background:var(--yellow);color:var(--ink)}
+.t1 .src{border-color:rgba(246,242,230,.3)}
+.t1 .cdef{color:rgba(246,242,230,.72)}
+.t2{background:var(--cream);box-shadow:0 -10px 22px -12px rgba(60,45,0,.35),inset 0 0 0 1px var(--line)}
+.t2 .cbtn{background:var(--ink);color:#fff}
+.card.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+
+.timer{position:sticky;bottom:16px;margin:20px 16px 16px;display:flex;align-items:center;gap:12px;padding:11px 11px 11px 12px;border-radius:28px;background:var(--ink);color:#fff;box-shadow:0 16px 30px -14px rgba(0,0,0,.5);z-index:5;width:calc(100% - 32px);text-align:left;transition:background .4s,color .4s}
+.ring{position:relative;width:44px;height:44px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-weight:800}
+.ttext{flex:1;min-width:0}
+.ttext small{display:block;font-size:11.5px;color:#BDB7A6;font-weight:600}
+.ttext strong{display:block;font-size:14.5px;font-weight:700;margin-top:1px}
+.tico{width:42px;height:42px;border-radius:50%;background:var(--yellow);color:var(--ink);display:grid;place-items:center;flex:none}
+.timer.open{background:var(--yellow);color:var(--ink)}
+.timer.open .ttext small{color:rgba(31,30,28,.6)}
+.timer.open .tico{background:var(--ink);color:#fff}
+.timer.open .ring b{font-size:0}
+
+/* ---------- detail ---------- */
+.dtop{display:flex;align-items:center;gap:12px;padding:8px 18px 0;height:66px;position:relative;z-index:1}
+.back{width:46px;height:46px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;flex:none}
+.dtop h2{font-size:31px;font-weight:800;letter-spacing:-0.04em;flex:1}
+.dtop .box{width:48px;height:48px}
+.prog{display:flex;align-items:center;gap:6px;padding:12px 22px 0;position:relative;z-index:1}
+.prog span{flex:1;height:4px;border-radius:4px;background:rgba(31,30,28,.14);transition:background .3s}
+.prog span.on{background:var(--ink)}
+.prog em{font-style:normal;font-size:12px;font-weight:700;color:var(--ink2);margin-left:6px}
+.dcard{margin:14px 16px 0;border-radius:32px;padding:20px 22px 22px;position:relative;z-index:1}
+.dcard.t0,.dcard.t2{box-shadow:none}
+.dcard.t2{box-shadow:inset 0 0 0 1px var(--line)}
+.dcard.swap{animation:swap .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes swap{0%{opacity:0;transform:translateX(40px) rotate(2deg)}100%{opacity:1;transform:none}}
+.dmeta{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:600;opacity:.65}
+.dmeta span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dtitle{font-size:33px;font-weight:800;letter-spacing:-0.045em;line-height:1.15;margin-top:12px}
+.den{font-size:13px;font-weight:600;opacity:.55;margin-top:6px;letter-spacing:0}
+.ddef{font-size:14px;line-height:1.6;margin-top:12px;opacity:.72}
+.ill{margin:14px -6px 4px;height:112px}
+.ill svg{width:100%;height:100%}
+.t1 .ill{color:var(--yellow)}
+.dsec{border-top:1px solid rgba(31,30,28,.14);padding-top:14px;margin-top:14px}
+.t1 .dsec{border-top-color:rgba(246,242,230,.16)}
+.dsec h4{font-size:12px;font-weight:800;letter-spacing:.02em;display:flex;align-items:center;gap:6px;opacity:.85}
+.dsec h4::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.t1 .dsec h4::before{background:var(--yellow)}
+.dsec p{font-size:14.5px;line-height:1.72;margin-top:7px;transition:filter .35s,opacity .35s}
+.dcard.veiled .dsec p{filter:blur(6px);opacity:.6;user-select:none}
+.acts{display:flex;justify-content:center;gap:22px;margin-top:20px}
+.act{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.5);transition:background .2s,transform .2s}
+.act:active{transform:scale(.92)}
+.t1 .act{background:rgba(246,242,230,.1)}
+.t2 .act{background:#F1ECDD}
+.act.on{background:var(--ink);color:var(--yellow)}
+.t1 .act.on{background:var(--yellow);color:var(--ink)}
+.dbar{position:sticky;bottom:0;display:flex;gap:10px;padding:26px 16px 22px;margin-top:6px;background:linear-gradient(to bottom,rgba(248,242,227,0),#F8F2E3 38%);z-index:5}
+.dbar button{height:58px;border-radius:30px;font-size:15.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .3s,color .3s}
+.bsave{flex:1.25;background:var(--ink);color:#fff}
+.bsave.saved{background:var(--yellow);color:var(--ink)}
+.bnext{flex:1;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+
+/* ---------- refuse ---------- */
+.rwrap{padding:30px 24px 24px;text-align:center;position:relative;z-index:1}
+.rill{position:relative;width:170px;height:130px;margin:0 auto 22px}
+.rill div{position:absolute;width:76px;height:100px;border-radius:18px;border:2px dashed rgba(31,30,28,.28);left:47px;top:14px;background:rgba(251,248,240,.5)}
+.rill div:nth-child(1){transform:translateX(-36px) rotate(-12deg)}
+.rill div:nth-child(3){transform:translateX(36px) rotate(12deg)}
+.rill div:nth-child(2){display:grid;place-items:center;font-size:34px;font-weight:800;color:rgba(31,30,28,.35);z-index:2;background:var(--cream)}
+.rwrap .chips{justify-content:center}
+.rmsg{font-size:19px;font-weight:750;line-height:1.5;letter-spacing:-0.03em;margin-top:18px}
+.rhelp{font-size:13.5px;color:var(--ink2);line-height:1.6;margin-top:10px}
+.rbox{margin-top:22px;font-size:12.5px;background:rgba(251,248,240,.85);border:1px solid rgba(31,30,28,.06);border-radius:22px;padding:14px 16px;text-align:left;display:flex;gap:10px;line-height:1.55;color:var(--ink2)}
+.rbox b{color:var(--ink)}
+.rbtn{margin-top:22px;width:100%;height:58px;border-radius:30px;background:var(--ink);color:#fff;font-size:15.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 24px}
+.rbtn i{width:44px;height:44px;border-radius:50%;background:var(--yellow);color:var(--ink);display:grid;place-items:center}
+
+/* ---------- toast & sheet ---------- */
+.toast{position:absolute;left:50%;bottom:104px;transform:translate(-50%,12px);opacity:0;background:var(--ink);color:#fff;font-size:13px;font-weight:600;padding:11px 16px;border-radius:99px;white-space:nowrap;z-index:90;transition:all .3s;pointer-events:none;display:flex;gap:7px;align-items:center;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.sheetbg{position:absolute;inset:0;background:rgba(20,18,10,.38);opacity:0;pointer-events:none;transition:opacity .3s;z-index:85}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--cream);border-radius:30px 30px 0 0;padding:12px 18px 28px;transform:translateY(100%);transition:transform .4s cubic-bezier(.2,.8,.2,1);z-index:86;max-height:70%;overflow-y:auto}
+.sheetOpen .sheetbg{opacity:1;pointer-events:auto}
+.sheetOpen .sheet{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:#DDD6C4;margin:0 auto 14px}
+.sheet h3{font-size:22px;font-weight:800;letter-spacing:-0.03em}
+.sheet .ssub{font-size:12.5px;color:var(--muted);margin-top:3px}
+.slist{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.sitem{display:flex;align-items:center;gap:12px;padding:12px;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);text-align:left;width:100%}
+.sdot{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:13px;font-weight:800;flex:none}
+.sitem b{display:block;font-size:15px;font-weight:750}
+.sitem small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.sitem .arr{margin-left:auto;color:var(--muted)}
+.sempty{padding:28px 0 10px;text-align:center;color:var(--muted);font-size:14px}
+
+/* ---------- panel ---------- */
+#panel{width:260px;flex:none;background:#fff;border-radius:24px;padding:18px;box-shadow:0 20px 40px -24px rgba(0,0,0,.3);font-size:13px}
+body.nopanel #panel{display:none}
+.ph{display:flex;align-items:center;justify-content:space-between}
+.ph b{font-size:15px}
+.ph button{font-size:12px;color:var(--muted);padding:4px 8px;border-radius:8px;background:#F3F1EB}
+.pl{font-size:11.5px;font-weight:700;color:var(--muted);margin:16px 0 8px}
+.pgrid{display:flex;flex-direction:column;gap:5px}
+.pgrid button{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:12px;background:#F6F4EE;font-weight:600;text-align:left;transition:background .2s}
+.pgrid button i{font-style:normal;width:22px;height:22px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:11.5px;font-weight:800;flex:none}
+.pgrid button.on{background:var(--ink);color:#fff}
+.pgrid button.on i{background:var(--yellow);color:var(--ink)}
+.seg{display:flex;background:#F3F1EB;border-radius:12px;padding:3px}
+.seg button{flex:1;padding:8px 0;border-radius:10px;font-weight:600;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.pbig{margin-top:14px;width:100%;padding:11px;border-radius:12px;background:var(--yellow);font-weight:700}
+.pnote{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.5}
+#showPanel{position:fixed;right:14px;bottom:14px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.7);display:none;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.12);opacity:.5}
+#showPanel:hover{opacity:1}
+body.nopanel #showPanel{display:grid}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="phoneWrap">
+    <div class="phone" id="phone">
+      <div class="screen" id="screen">
+        <div class="notch"></div>
+        <div class="status">
+          <span>9:41</span>
+          <span class="ic">
+            <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 4.2a9.5 9.5 0 0 1 13 0"/><path d="M4 7a5.7 5.7 0 0 1 8 0"/><circle cx="8" cy="10" r="1" fill="currentColor"/></svg>
+            <svg width="26" height="12" viewBox="0 0 26 12" fill="none"><rect x=".7" y=".7" width="21.6" height="10.6" rx="3.2" stroke="currentColor" stroke-opacity=".4"/><rect x="2.5" y="2.5" width="18" height="7" rx="1.8" fill="currentColor"/><rect x="23.5" y="4" width="1.8" height="4" rx=".9" fill="currentColor" fill-opacity=".45"/></svg>
+          </span>
+        </div>
+
+        <!-- 1. loading -->
+        <section class="view" id="v-loading">
+          <div class="lwrap">
+            <div class="lcards"><div class="lc a"></div><div class="lc b"></div><div class="lc c"></div></div>
+            <h2 class="ltitle">〈호프〉와 이어지는 개념을<br>수업자료에서 찾고 있어요</h2>
+            <div class="lsub"><div class="chips" data-chips="호프"></div></div>
+            <ul class="steps" id="steps">
+              <li><i></i><span>수업자료 3개 읽기</span></li>
+              <li><i></i><span>영화 설정과 개념의 핵심 뜻 잇기</span></li>
+              <li><i></i><span>연관성 60% 미만 개념 걸러내기</span></li>
+            </ul>
+            <p class="lfoot">수업자료 밖의 이론은 가져오지 않아요</p>
+          </div>
+        </section>
+
+        <!-- 2·3. list -->
+        <section class="view" id="v-list">
+          <div class="topbar"><span class="logo" data-logo></span><button class="box" data-act="box"></button></div>
+          <div class="lhead">
+            <p class="eyebrow">분석 결과 · 〈호프〉</p>
+            <h1>개념 카드 3장</h1>
+            <p class="sub">먼저 힌트만 보고 떠올려 보세요</p>
+            <div class="chips" data-chips="호프"></div>
+          </div>
+          <div class="stack" id="stack"></div>
+          <p class="note" data-note></p>
+          <button class="timer" id="timer">
+            <span class="ring"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="4"/><circle id="ringFg" cx="22" cy="22" r="18" fill="none" stroke="#F7D84A" stroke-width="4" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="0"/></svg><b id="ringNum">30</b></span>
+            <span class="ttext"><small id="tSmall">생각할 시간</small><strong id="tMain">30초 뒤 심층 해설이 열려요</strong></span>
+            <span class="tico" id="tIco"></span>
+          </button>
+        </section>
+
+        <!-- 4·5. detail -->
+        <section class="view" id="v-detail">
+          <div class="dtop">
+            <button class="back" data-act="back" aria-label="목록으로"></button>
+            <h2>심층 해설</h2>
+            <button class="box" data-act="box"></button>
+          </div>
+          <div class="prog" id="prog"><span></span><span></span><span></span><em id="progTxt">01 / 03</em></div>
+          <article class="dcard" id="dcard"></article>
+          <p class="note" data-note></p>
+          <div class="dbar">
+            <button class="bsave" id="bsave"></button>
+            <button class="bnext" id="bnext"></button>
+          </div>
+        </section>
+
+        <!-- 6. refuse -->
+        <section class="view" id="v-refuse">
+          <div class="topbar"><span class="logo" data-logo></span><button class="box" data-act="box"></button></div>
+          <div class="rwrap">
+            <div class="rill"><div></div><div>?</div><div></div></div>
+            <div class="chips" data-chips="ㅎㅍ"></div>
+            <p class="rmsg">죄송합니다.<br>업로드된 수업자료에서 이 영화와 연결할 수 있는 개념을 찾지 못했습니다.</p>
+            <p class="rhelp">영화 제목을 정확히 입력했는지 확인하거나,<br>다른 수업자료를 추가해 보세요.</p>
+            <div class="rbox"><span data-ico="info"></span><span><b>근거가 약한 개념은 억지로 보여 주지 않아요.</b><br>연관성이 60% 미만이면 카드를 만들지 않아요.</span></div>
+            <button class="rbtn" id="rbtn">다시 입력하기<i data-ico="arrow"></i></button>
+          </div>
+        </section>
+
+        <div class="toast" id="toast"></div>
+        <div class="sheetbg" id="sheetbg"></div>
+        <div class="sheet" id="sheet"></div>
+      </div>
+    </div>
+  </div>
+
+  <aside id="panel">
+    <div class="ph"><b>발표용 컨트롤</b><button id="hidePanel">숨기기</button></div>
+    <p class="pl">화면 상태</p>
+    <div class="pgrid" id="pgrid">
+      <button data-state="1"><i>1</i>로딩 중</button>
+      <button data-state="2"><i>2</i>결과 목록 · 잠김</button>
+      <button data-state="3"><i>3</i>결과 목록 · 열림</button>
+      <button data-state="4"><i>4</i>심층 해설</button>
+      <button data-state="5"><i>5</i>저장 완료</button>
+      <button data-state="6"><i>6</i>거절 화면</button>
+    </div>
+    <p class="pl">심층 해설 잠금 시간</p>
+    <div class="seg" id="seg"><button data-t="30" class="on">30초</button><button data-t="5">5초 (시연용)</button></div>
+    <button class="pbig" id="replay">처음부터 재생 ▶</button>
+    <p class="pnote">단축키: 1–6 화면 이동 · H 패널 숨기기/보이기</p>
+    <p class="pnote">이 패널은 시안 확인용이고 앱 화면에는 포함되지 않아요.</p>
+  </aside>
+</div>
+<button id="showPanel" aria-label="컨트롤 보이기">⚙</button>
+
+<script>
+/* ---------- data (사용자 제공 내용 그대로) ---------- */
+const CARDS = [
+  {
+    title:`부조리와 위협의 희극`, en:`The Absurd · Comedy of Menace`,
+    src:`14-1 The Postwar and Postmodern Period`,
+    def:`인과관계가 무너진 세계에 갇힌 허무함, 그리고 평범한 일상과 대화 밑바닥에 깔린 설명할 수 없는 폭력성을 포착하는 개념이에요.`,
+    concept:`전후 부조리극은 원인도 목적도 알 수 없는 세계에 놓인 인간을 그리고, 해럴드 핀터의 '위협의 희극'은 일상적인 대화 속에 숨은 소통의 단절과 불안을 건드려요.`,
+    film:`〈호프〉 속 호포항 주민들도 비슷해요. 통신이 끊긴 마을에 고립된 채, 왜 이런 일이 벌어졌는지조차 모르고 사투를 벌이죠. 목숨을 건 추격전 끝에 허무한 실수로 무너지거나, 숨 막히는 공포 한가운데 엉뚱한 블랙 코미디가 끼어드는 순간들이 묘하게 엇박자를 내요. 사건을 통제할 수 없는 인물들의 혼란을 이 개념으로 다시 떠올려 보면, 영화 특유의 기묘한 분위기가 조금 다르게 보일지도 몰라요.`,
+    ill:'absurd'
+  },
+  {
+    title:`해체`, en:`Deconstruction`,
+    src:`CCT02_Literature and the Schools of Criticism`,
+    def:`당연하게 믿어 왔던 이항 대립(선/악, 내부/외부 등)이 사실은 만들어진 구도라는 걸 드러내고, 그 경계를 흔들어 보는 시선이에요.`,
+    concept:`해체 비평은 텍스트 안에 단단히 자리 잡은 대립 구도를 그대로 받아들이지 않고, 그 위계가 어떻게 흔들리는지 파고들어요.`,
+    film:`영화 초반만 보면 '평화로운 마을의 피해자(인간)'와 '무차별 침략자(외계인)'의 대결처럼 느껴져요. 하지만 사건의 발단이 마을 사람들의 무지와 선제공격이었다는 사실이 드러나면서, 누가 가해자고 누가 괴물인지 경계가 흐려지죠. 후반부에 외계인들이 서로의 언어로 대화를 나누는 장면까지 겹쳐 보면, 우리가 처음에 당연하게 나눴던 '우리'와 '타자'의 선이 어떻게 무너지는지 짚어 볼 수 있어요.`,
+    ill:'decon'
+  },
+  {
+    title:`외연과 내포`, en:`Denotation · Connotation`,
+    src:`CCT03_Formalism_New Criticism_Structuralism`,
+    def:`단어의 글자 그대로의 뜻(외연) 너머로, 특정 맥락 속에서 새롭게 덧입혀지는 숨은 의미(내포)를 읽어 내는 개념이에요.`,
+    concept:`기호학에서 기호는 사전적 의미인 외연에 머물지 않고, 놓인 맥락에 따라 전혀 다른 내포를 만들어 내요.`,
+    film:`제목 '호프(HOPE)'는 겉으로 보면 '희망'이라는 긍정적인 단어이자 배경인 '호포'를 떠올리게 하죠. 그런데 영화를 끝까지 보고 나면 이 단어가 오히려 희망을 기대하기 어려운 절망, 혹은 인간과 외계인 각자의 엇갈린 바람을 가리키는 역설처럼 다가와요. 제목이라는 하나의 기표가 영화의 맥락과 부딪히며 어떤 새로운 뜻을 만들어 내는지 생각해 볼 여지가 많아요.`,
+    ill:'connot'
+  }
+];
+const DISCLAIMER = `AI가 제시한 해석의 한 가능성이며, 정답이 아닙니다.`;
+const CARD_BG = ['#F7D84A','#1F1E1C','#FBF8F0'];
+
+/* ---------- icons ---------- */
+const P = {
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  box:'<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/>',
+  doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/>',
+  mark:'<path d="M6 4h12v17l-6-4-6 4z"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  film:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+  file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  dots:'<circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/>'
+};
+const ico = (n,s=18,w=2,fill='none') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
+const LOGO = `<svg width="44" height="24" viewBox="0 0 44 24" fill="currentColor"><circle cx="4" cy="17" r="2.7"/><circle cx="11" cy="17" r="2.7"/><circle cx="11" cy="10" r="2.7"/><circle cx="25" cy="13" r="6.6" fill="none" stroke="currentColor" stroke-width="3.4"/><circle cx="35.5" cy="6" r="1.9"/></svg>`;
+
+const ILL = {
+  absurd:`<svg viewBox="0 0 240 112" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="44" cy="50" r="20"/><circle cx="44" cy="50" r="5" fill="currentColor"/>
+    <path d="M72 50h32"/><path d="M97 43l8 7-8 7"/>
+    <path d="M118 50h10"/><path d="M140 38l-7 24"/><path d="M146 50h10" stroke-dasharray="2 5"/>
+    <circle cx="196" cy="50" r="20" stroke-dasharray="4 5"/>
+    <text x="196" y="57" text-anchor="middle" font-size="20" font-weight="800" fill="currentColor" stroke="none" font-family="Pretendard">?</text>
+    <text x="44" y="96" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" stroke="none" opacity=".6" font-family="Pretendard">원인</text>
+    <text x="196" y="96" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" stroke="none" opacity=".6" font-family="Pretendard">결과</text>
+  </svg>`,
+  decon:`<svg viewBox="0 0 240 112" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <defs><clipPath id="ov"><rect x="100" y="20" width="24" height="68"/></clipPath></defs>
+    <rect x="58" y="20" width="66" height="68" rx="12"/>
+    <rect x="100" y="20" width="66" height="68" rx="12" stroke-dasharray="5 5"/>
+    <g clip-path="url(#ov)" stroke-width="1.4" opacity=".75"><path d="M96 34l18-18M96 50l30-30M96 66l30-30M96 82l30-30M100 94l26-26M116 94l12-12"/></g>
+    <text x="79" y="59" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" stroke="none" font-family="Pretendard">내부</text>
+    <text x="146" y="59" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" stroke="none" font-family="Pretendard">외부</text>
+    <path d="M112 98v6" opacity=".5"/><text x="112" y="112" text-anchor="middle" font-size="10" fill="currentColor" stroke="none" opacity=".6" font-family="Pretendard">흔들리는 경계</text>
+  </svg>`,
+  connot:`<svg viewBox="0 0 240 112" fill="none" stroke="currentColor" stroke-linecap="round">
+    <g font-family="Pretendard" font-weight="800" font-size="46" letter-spacing="3" text-anchor="middle">
+      <text x="132" y="78" stroke-width="1" opacity=".3">HOPE</text>
+      <text x="126" y="72" stroke-width="1.2" opacity=".55">HOPE</text>
+      <text x="120" y="66" fill="currentColor" stroke="none">HOPE</text>
+    </g>
+    <path d="M40 26h18l8 10" stroke-width="1.4"/><text x="38" y="22" font-size="11" font-weight="700" fill="currentColor" stroke="none" font-family="Pretendard">외연</text>
+    <path d="M200 98h-16l-8-10" stroke-width="1.4" stroke-dasharray="3 3"/><text x="203" y="102" font-size="11" font-weight="700" fill="currentColor" stroke="none" font-family="Pretendard">내포</text>
+  </svg>`
+};
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const S = { dur:30, unlocked:false, saved:new Set(), cur:0, endAt:0 };
+let timers = [], tickId = null, toastId = null;
+const RC = 113.1;
+
+$$('[data-logo]').forEach(e => e.innerHTML = LOGO);
+$$('[data-note]').forEach(e => e.innerHTML = ico('info',15,2) + `<span>${DISCLAIMER}</span>`);
+$$('[data-chips]').forEach(e => e.innerHTML =
+  `<span class="chip">${ico('film',14,2)}${e.dataset.chips}</span><span class="chip">${ico('file',14,2)}수업자료 3개</span>`);
+$$('[data-ico]').forEach(e => e.innerHTML = ico(e.dataset.ico,18,2));
+$$('[data-act="back"]').forEach(e => e.innerHTML = ico('back',20,2.2));
+$('#bnext').innerHTML = `다음 카드 ${ico('arrow',18,2.2)}`;
+
+function renderBoxes(){
+  $$('[data-act="box"]').forEach(b => b.innerHTML = ico('box',22,2) + `<span class="badge">${S.saved.size}</span>`);
+}
+function bumpBadge(){ renderBoxes(); $$('.badge').forEach(b => { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }); }
+
+function toast(html, ms=2000){
+  const t = $('#toast'); t.innerHTML = html; t.classList.add('show');
+  clearTimeout(toastId); toastId = setTimeout(() => t.classList.remove('show'), ms);
+}
+
+/* ---------- list ---------- */
+function renderStack(){
+  $('#stack').innerHTML = CARDS.map((c,i) => `
+    <button class="card t${i}" style="z-index:${i+1}" data-i="${i}">
+      <div class="crow"><span class="num">0${i+1}</span><span class="src">${c.src}</span>
+        <span class="cbtn">${ico(S.unlocked?'arrow':'lock', S.unlocked?18:16, 2.2)}</span></div>
+      <div class="ctitle">${c.title}</div>
+      <div class="cdef">${c.def}</div>
+    </button>`).join('');
+  $$('#stack .card').forEach(el => el.addEventListener('click', () => onCard(+el.dataset.i, el)));
+}
+function remaining(){ return Math.max(0, (S.endAt - Date.now())/1000); }
+function onCard(i, el){
+  if(!S.unlocked){
+    el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+    toast(`${ico('lock',14,2.2)} 아직 생각할 시간이에요 · ${Math.ceil(remaining())}초 뒤에 열려요`);
+    return;
+  }
+  openDetail(i);
+}
+function paintTimer(){
+  const tm = $('#timer');
+  if(S.unlocked){
+    tm.classList.add('open');
+    $('#ringFg').setAttribute('stroke-dashoffset', 0);
+    $('#ringFg').setAttribute('stroke', '#1F1E1C');
+    $('#ringNum').innerHTML = ico('check',20,2.6);
+    $('#tSmall').textContent = '심층 해설이 열렸어요';
+    $('#tMain').textContent = '카드를 눌러 확인해 보세요';
+    $('#tIco').innerHTML = ico('arrow',18,2.2);
+  } else {
+    const r = remaining();
+    tm.classList.remove('open');
+    $('#ringFg').setAttribute('stroke', '#F7D84A');
+    $('#ringFg').setAttribute('stroke-dashoffset', RC * (1 - r / S.dur));
+    $('#ringNum').textContent = Math.ceil(r);
+    $('#tSmall').textContent = '생각할 시간';
+    $('#tMain').textContent = `${Math.ceil(r)}초 뒤 심층 해설이 열려요`;
+    $('#tIco').innerHTML = ico('lock',17,2.2);
+  }
+}
+function startTimer(){
+  clearInterval(tickId);
+  S.unlocked = false; S.endAt = Date.now() + S.dur*1000;
+  renderStack(); paintTimer();
+  tickId = setInterval(() => {
+    if(remaining() <= 0){ clearInterval(tickId); unlock(true); }
+    else paintTimer();
+  }, 200);
+}
+function unlock(withFx){
+  clearInterval(tickId);
+  S.unlocked = true; renderStack(); paintTimer();
+  if(withFx){
+    $$('#stack .cbtn').forEach((b,k) => setTimeout(() => b.classList.add('pop'), k*90));
+    toast(`${ico('check',14,2.6)} 심층 해설이 열렸어요`);
+    mark(3);
+  }
+}
+$('#timer').addEventListener('click', () => {
+  if(S.unlocked) openDetail(0);
+  else toast(`${ico('lock',14,2.2)} 먼저 힌트만 보고 떠올려 보세요`);
+});
+
+/* ---------- detail ---------- */
+function renderDetail(anim){
+  const i = S.cur, c = CARDS[i], saved = S.saved.has(i);
+  const d = $('#dcard');
+  d.className = `dcard t${i}` + (anim ? ' swap' : '');
+  d.innerHTML = `
+    <div class="dmeta"><span>${c.src}</span>${ico('dots',20,1)}</div>
+    <div class="dtitle">${c.title}</div>
+    <div class="den">${c.en}</div>
+    <div class="ddef">${c.def}</div>
+    <div class="ill">${ILL[c.ill]}</div>
+    <div class="dsec"><h4>개념 다시 보기</h4><p>${c.concept}</p></div>
+    <div class="dsec"><h4>〈호프〉에 비춰 보면</h4><p>${c.film}</p></div>
+    <div class="acts">
+      <button class="act" data-a="src" aria-label="출처 보기">${ico('doc',22,1.8)}</button>
+      <button class="act" data-a="veil" aria-label="해설 가리기">${ico('eye',22,1.8)}</button>
+      <button class="act ${saved?'on':''}" data-a="save" aria-label="저장">${ico('mark',22,1.8, saved?'currentColor':'none')}</button>
+    </div>`;
+  $$('#prog span').forEach((s,k) => s.classList.toggle('on', k === i));
+  $('#progTxt').textContent = `0${i+1} / 03`;
+  const b = $('#bsave');
+  b.classList.toggle('saved', saved);
+  b.innerHTML = saved ? `${ico('check',18,2.6)} 저장됨` : `${ico('mark',18,2)} 저장함에 담기`;
+  d.querySelector('[data-a="src"]').onclick = () => toast(`${ico('doc',14,2)} 출처 · ${c.src}`, 2600);
+  d.querySelector('[data-a="veil"]').onclick = e => {
+    const v = d.classList.toggle('veiled');
+    e.currentTarget.classList.toggle('on', v);
+    e.currentTarget.innerHTML = ico(v?'eyeoff':'eye',22,1.8);
+    toast(v ? '해설을 가렸어요 · 다시 스스로 떠올려 보세요' : '해설을 다시 보여 줘요');
+  };
+  d.querySelector('[data-a="save"]').onclick = toggleSave;
+}
+function openDetail(i){
+  S.cur = i; renderDetail(false); show('detail'); mark(S.saved.has(i) ? 5 : 4);
+}
+function toggleSave(){
+  const i = S.cur;
+  if(S.saved.has(i)){ S.saved.delete(i); toast('저장함에서 뺐어요'); mark(4); }
+  else { S.saved.add(i); toast(`${ico('check',14,2.6)} 저장함에 담았어요`); mark(5); }
+  bumpBadge(); renderDetail(false);
+}
+$('#bsave').addEventListener('click', toggleSave);
+$('#bnext').addEventListener('click', () => {
+  S.cur = (S.cur + 1) % 3; renderDetail(true);
+  $('#v-detail').scrollTo({top:0, behavior:'smooth'});
+  mark(S.saved.has(S.cur) ? 5 : 4);
+});
+$('#v-detail [data-act="back"]').addEventListener('click', () => { show('list'); mark(S.unlocked ? 3 : 2); });
+
+/* ---------- sheet ---------- */
+function openSheet(){
+  const items = [...S.saved].sort();
+  $('#sheet').innerHTML = `<div class="grab"></div><h3>저장함</h3><p class="ssub">〈호프〉 · 저장한 개념 카드 ${items.length}장</p>` +
+    (items.length ? `<div class="slist">${items.map(i => `
+      <button class="sitem" data-i="${i}"><span class="sdot" style="background:${CARD_BG[i]};color:${i===1?'#F7D84A':'#1F1E1C'};${i===2?'box-shadow:inset 0 0 0 1px #ECE5D2':''}">0${i+1}</span>
+      <span><b>${CARDS[i].title}</b><small>${CARDS[i].src}</small></span><span class="arr">${ico('arrow',18,2)}</span></button>`).join('')}</div>`
+    : `<p class="sempty">아직 저장한 카드가 없어요.<br>심층 해설에서 저장해 보세요.</p>`);
+  $$('#sheet .sitem').forEach(el => el.onclick = () => { closeSheet(); S.unlocked = true; openDetail(+el.dataset.i); });
+  $('#screen').classList.add('sheetOpen');
+}
+function closeSheet(){ $('#screen').classList.remove('sheetOpen'); }
+$('#sheetbg').addEventListener('click', closeSheet);
+document.addEventListener('click', e => { if(e.target.closest('[data-act="box"]')) openSheet(); });
+
+/* ---------- refuse ---------- */
+$('#rbtn').addEventListener('click', () => toast('입력 화면으로 돌아가요 (시안)'));
+
+/* ---------- loading ---------- */
+function startLoading(){
+  const lis = $$('#steps li'); lis.forEach(l => { l.className = ''; l.querySelector('i').innerHTML = ''; });
+  show('loading'); mark(1);
+  lis.forEach((li,k) => {
+    timers.push(setTimeout(() => li.classList.add('on'), 250 + k*1000));
+    timers.push(setTimeout(() => { li.classList.remove('on'); li.classList.add('done'); li.querySelector('i').innerHTML = ico('check',13,3); }, 1150 + k*1000));
+  });
+  timers.push(setTimeout(() => { show('list'); startTimer(); mark(2); }, 3700));
+}
+
+/* ---------- state machine ---------- */
+const VIEWS = { loading:'#v-loading', list:'#v-list', detail:'#v-detail', refuse:'#v-refuse' };
+function show(name){
+  closeSheet();
+  Object.entries(VIEWS).forEach(([k,sel]) => $(sel).classList.toggle('active', k === name));
+  $(VIEWS[name]).scrollTop = 0;
+}
+function mark(n){ $$('#pgrid button').forEach(b => b.classList.toggle('on', +b.dataset.state === n)); }
+function clearAll(){ timers.forEach(clearTimeout); timers = []; clearInterval(tickId); }
+function setState(n){
+  clearAll(); clearTimeout(toastId); $('#toast').classList.remove('show');
+  if(n === 1){ startLoading(); return; }
+  if(n === 2){ show('list'); startTimer(); mark(2); return; }
+  if(n === 3){ show('list'); unlock(false); mark(3); return; }
+  if(n === 4){ unlock(false); S.saved.delete(0); renderBoxes(); openDetail(0); return; }
+  if(n === 5){ unlock(false); S.saved.add(0); openDetail(0); bumpBadge(); setTimeout(() => toast(`${ico('check',14,2.6)} 저장함에 담았어요`), 250); return; }
+  if(n === 6){ show('refuse'); mark(6); return; }
+}
+$$('#pgrid button').forEach(b => b.addEventListener('click', () => setState(+b.dataset.state)));
+$$('#seg button').forEach(b => b.addEventListener('click', () => {
+  S.dur = +b.dataset.t;
+  $$('#seg button').forEach(x => x.classList.toggle('on', x === b));
+  if($('#v-list').classList.contains('active') && !S.unlocked) startTimer();
+}));
+$('#replay').addEventListener('click', () => { S.saved.clear(); renderBoxes(); setState(1); });
+
+/* ---------- panel & scaling ---------- */
+function togglePanel(){ document.body.classList.toggle('nopanel'); fit(); }
+$('#hidePanel').addEventListener('click', togglePanel);
+$('#showPanel').addEventListener('click', togglePanel);
+document.addEventListener('keydown', e => {
+  if(e.key >= '1' && e.key <= '6') setState(+e.key);
+  if(e.key === 'h' || e.key === 'H' || e.key === 'ㅗ') togglePanel();
+});
+function fit(){
+  const noPanel = document.body.classList.contains('nopanel');
+  const narrow = innerWidth < 760;
+  document.body.classList.toggle('narrow', narrow);
+  const availW = (narrow || noPanel) ? innerWidth - 40 : innerWidth - 40 - 260 - 32;
+  let s = Math.min(availW / 380, (innerHeight - 40) / 820, 1.3);
+  s = Math.max(s, 0.45);
+  $('#phone').style.transform = `scale(${s})`;
+  $('#phoneWrap').style.width = 380*s + 'px';
+  $('#phoneWrap').style.height = 820*s + 'px';
+}
+addEventListener('resize', fit);
+
+renderBoxes(); renderStack(); fit(); setState(1);
+</script>
+</body>
+</html>
